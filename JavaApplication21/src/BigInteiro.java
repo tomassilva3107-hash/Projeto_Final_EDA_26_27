@@ -8,9 +8,9 @@
  * @author tomas
  */
 public class BigInteiro {
-    
-    
-    
+    private int[] mag;  // mag[0] = ultimos 9 digitos, mag[1] = os 9 seguintes, ....
+    private int sinal ; // -1 ou 0 ou +1
+    private static final int BASE = 1_000_000_000;
     
     public BigInteiro() {
         
