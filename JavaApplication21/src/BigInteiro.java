@@ -8,7 +8,11 @@
  * @author tomas
  */
 public class BigInteiro {
-
     
     
+    
+    
+    public BigInteiro() {
+        
+    }
 }
