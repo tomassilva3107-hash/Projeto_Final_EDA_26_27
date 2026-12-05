@@ -25,8 +25,8 @@ public class BigInteiro {
         }
 
         String limpo = value.trim();
-        for (int i = 0; i < limpo.length(); i++) { //Se um caracter da string for diferente de um número(digit) em toda a String, ele lança uma exception de InteiroNaoValido
-            if (!Ch.isDigit(limpo.charAt(i))) {
+        for (int i = 0; i < limpo.length(); i++) { // Se um caracter da string for diferente de um número(digit) em toda a String, ele lança uma exception de InteiroNaoValido
+            if (!Character.isDigit(limpo.charAt(i))) { // Character é o tipo primitivo dos caracteres, se o char naquela posição não é digito envia o erro
                 throw new InteiroNaoValido();
             }
         }
