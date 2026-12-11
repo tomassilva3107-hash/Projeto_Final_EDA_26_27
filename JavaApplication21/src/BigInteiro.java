@@ -92,7 +92,7 @@ public class BigInteiro {
 
     public BigInteiro abs() {
         BigInteiro bint = new BigInteiro();
-        bint.num = this.num;
+        bint.num = this.num.clone();
         bint.sinal = this.sinal;
         if (bint.sinal == -1) {
             bint.sinal = 1;
@@ -100,5 +100,7 @@ public class BigInteiro {
         return bint;
     }
     
-    
+    public BigInteiro add(BigInteiro val) {
+        
+    }
 }
