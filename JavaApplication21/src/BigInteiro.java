@@ -101,6 +101,16 @@ public class BigInteiro {
     }
     
     public BigInteiro add(BigInteiro val) {
-        
+        BigInteiro resu = new BigInteiro();
+        if ((this.sinal == -1 && val.sinal == -1)) {
+            resu.sinal = -1;
+            // resu.num = (this.num + val.num); isto esta errado sim
+            
+        } else if ((this.sinal == +1 && val.sinal == +1)) {
+            resu.sinal = 1;
+        } else if (this.sinal == 0 && val.sinal == 0){
+            resu.sinal = 0;
+            resu.num = new int[0];
+        } 
     }
 }
