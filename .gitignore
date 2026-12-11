@@ -25,3 +25,5 @@ replay_pid*
 /JavaApplication21/nbproject/private/
 /JavaApplication21/build/
 /JavaApplication21/dist/
+JavaApplication21/nbproject/build-impl.xml
+JavaApplication21/nbproject/genfiles.properties

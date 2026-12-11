@@ -89,4 +89,16 @@ public class BigInteiro {
             fim = inicio;
         }
     }
+
+    public BigInteiro abs() {
+        BigInteiro bint = new BigInteiro();
+        bint.num = this.num;
+        bint.sinal = this.sinal;
+        if (bint.sinal == -1) {
+            bint.sinal = 1;
+        }
+        return bint;
+    }
+    
+    
 }
