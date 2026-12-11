@@ -99,18 +99,24 @@ public class BigInteiro {
         }
         return bint;
     }
-    
+
     public BigInteiro add(BigInteiro val) {
         BigInteiro resu = new BigInteiro();
-        if ((this.sinal == -1 && val.sinal == -1)) {
-            resu.sinal = -1;
-            // resu.num = (this.num + val.num); isto esta errado sim
-            
-        } else if ((this.sinal == +1 && val.sinal == +1)) {
-            resu.sinal = 1;
-        } else if (this.sinal == 0 && val.sinal == 0){
-            resu.sinal = 0;
-            resu.num = new int[0];
-        } 
+        resu.num = new int[Math.max(this.num.length, val.num.length) + 1];
+        int soma_sinais = this.sinal + val.sinal;
+        switch (soma_sinais) {
+            case 0:  // se forem sinais diferentes
+                if (this.sinal == -1) {
+                    val.sub(this);
+                } else if (val.sinal == -1) {
+                    this.sub(val);
+                }
+                break;
+            case -2:
+                
+            case -1:
+            case 1:
+            case 2:
+                return resu;
+        }
     }
-}
