@@ -4,6 +4,8 @@ import org.junit.Before;
 import org.junit.BeforeClass;
 import org.junit.Test;
 import static org.junit.Assert.*;
+import java.util.Random;
+import java.math.BigInteger;
 
 /**
  *
@@ -11,96 +13,377 @@ import static org.junit.Assert.*;
  */
 public class BigInteiroTest {
 
-    public BigInteiroTest() {
+    // ---------- atalhos ----------
+    private static BigInteiro b(String s) {
+        return new BigInteiro(s);
     }
 
-    @BeforeClass
-    public static void setUpClass() {
-    }
-
-    @AfterClass
-    public static void tearDownClass() {
-    }
-
-    @Before
-    public void setUp() {
-    }
-
-    @After
-    public void tearDown() {
-    }
-
+    // =====================================================
+    // CONSTRUTOR POR DEFEITO
+    // =====================================================
     @Test
     public void testConstrutorVazio() {
-        System.out.println("BigInteiro()");
-        BigInteiro b = new BigInteiro();
-        assertNotNull(b);
+        assertEquals("0", new BigInteiro().toString());
+    }
+
+    // =====================================================
+    // CONSTRUTOR STRING - CASOS VÁLIDOS
+    // =====================================================
+    @Test
+    public void testConstrutorValoresSimples() {
+        assertEquals("0", b("0").toString());
+        assertEquals("1", b("1").toString());
+        assertEquals("123", b("123").toString());
+        assertEquals("42", b("  42  ").toString());
     }
 
     @Test
-    public void testConstrutorStringValida() {
-        System.out.println("BigInteiro(String) valida");
-        assertNotNull(new BigInteiro("0"));
-        assertNotNull(new BigInteiro("1"));
-        assertNotNull(new BigInteiro("123"));
-        assertNotNull(new BigInteiro("000123"));
-        assertNotNull(new BigInteiro("999999999"));
-        assertNotNull(new BigInteiro("1000000000"));
-        assertNotNull(new BigInteiro("123456789012345678901234567890"));
-        assertNotNull(new BigInteiro("  42  "));
+    public void testConstrutorZerosAEsquerda() {
+        assertEquals("123", b("000123").toString());
+        assertEquals("0", b("0000").toString());
     }
 
+    @Test
+    public void testConstrutorSinais() {
+        assertEquals("-5", b("-5").toString());
+        assertEquals("5", b("+5").toString());
+        assertEquals("0", b("-0").toString());
+        assertEquals("0", b("+0").toString());
+        assertEquals("0", b("-000").toString());
+        assertEquals("-7", b("-0007").toString());
+    }
+
+    @Test
+    public void testConstrutorFronteirasDeBloco() {
+        assertEquals("999999999", b("999999999").toString());
+        assertEquals("1000000000", b("1000000000").toString());
+        assertEquals("1000000001", b("1000000001").toString());
+        assertEquals("999999999999999999", b("999999999999999999").toString());
+        assertEquals("1000000000000000000", b("1000000000000000000").toString());
+    }
+
+    @Test
+    public void testConstrutorZerosNoMeioDosBlocos() {
+        // blocos intermédiários a zero: testa o preenchimento a 9 dígitos
+        assertEquals("1000000001000000000", b("1000000001000000000").toString());
+        assertEquals("5000000000000000007", b("5000000000000000007").toString());
+        assertEquals("100000000000000000000000000", b("100000000000000000000000000").toString());
+    }
+
+    @Test
+    public void testConstrutorNumeroGrande() {
+        String grande = "123456789012345678901234567890123456789012345678901234567890";
+        assertEquals(grande, b(grande).toString());
+        assertEquals("-" + grande, b("-" + grande).toString());
+    }
+
+    // =====================================================
+    // CONSTRUTOR STRING - CASOS INVÁLIDOS
+    // =====================================================
     @Test(expected = InteiroNaoValido.class)
     public void testConstrutorNull() {
-        System.out.println("BigInteiro(null)");
         new BigInteiro(null);
     }
 
     @Test(expected = InteiroNaoValido.class)
     public void testConstrutorStringVazia() {
-        System.out.println("BigInteiro(\"\")");
         new BigInteiro("");
     }
 
     @Test(expected = InteiroNaoValido.class)
     public void testConstrutorSoEspacos() {
-        System.out.println("BigInteiro(\"   \")");
         new BigInteiro("   ");
     }
 
     @Test(expected = InteiroNaoValido.class)
     public void testConstrutorLetras() {
-        System.out.println("BigInteiro(\"abc\")");
         new BigInteiro("abc");
     }
 
     @Test(expected = InteiroNaoValido.class)
     public void testConstrutorLetraNoMeio() {
-        System.out.println("BigInteiro(\"12a3\")");
         new BigInteiro("12a3");
     }
 
     @Test(expected = InteiroNaoValido.class)
+    public void testConstrutorLetraNoFim() {
+        new BigInteiro("123a");
+    }
+
+    @Test(expected = InteiroNaoValido.class)
     public void testConstrutorEspacoNoMeio() {
-        System.out.println("BigInteiro(\"1 2\")");
         new BigInteiro("1 2");
     }
 
     @Test(expected = InteiroNaoValido.class)
     public void testConstrutorDecimal() {
-        System.out.println("BigInteiro(\"12.5\")");
         new BigInteiro("12.5");
     }
 
     @Test(expected = InteiroNaoValido.class)
-    public void testConstrutorSoSinal() {
-        System.out.println("BigInteiro(\"-\")");
-        new BigInteiro("-");
+    public void testConstrutorVirgula() {
+        new BigInteiro("1,5");
     }
 
     @Test(expected = InteiroNaoValido.class)
     public void testConstrutorNotacaoCientifica() {
-        System.out.println("BigInteiro(\"1e5\")");
         new BigInteiro("1e5");
+    }
+
+    @Test(expected = InteiroNaoValido.class)
+    public void testConstrutorSoMenos() {
+        new BigInteiro("-");
+    }
+
+    @Test(expected = InteiroNaoValido.class)
+    public void testConstrutorSoMais() {
+        new BigInteiro("+");
+    }
+
+    @Test(expected = InteiroNaoValido.class)
+    public void testConstrutorSinalDuplo() {
+        new BigInteiro("--5");
+    }
+
+    @Test(expected = InteiroNaoValido.class)
+    public void testConstrutorMaisMenos() {
+        new BigInteiro("+-5");
+    }
+
+    @Test(expected = InteiroNaoValido.class)
+    public void testConstrutorSinalNoFim() {
+        new BigInteiro("5-");
+    }
+
+    @Test(expected = InteiroNaoValido.class)
+    public void testConstrutorSinalSeparadoDosDigitos() {
+        new BigInteiro("- 5");
+    }
+
+    /**
+     * Vai FALHAR enquanto o construtor usar Character.isDigit.
+     * Para passar, trocar por (c >= '0' && c <= '9').
+     */
+    @Test(expected = InteiroNaoValido.class)
+    public void testConstrutorDigitoUnicode() {
+        new BigInteiro("\u0661\u0662\u0663"); // dígitos árabe-índicos
+    }
+
+    @Test
+    public void testExcecaoTemMensagem() {
+        try {
+            new BigInteiro("abc");
+            fail("Devia ter lançado InteiroNaoValido");
+        } catch (InteiroNaoValido e) {
+            assertNotNull(e.getMessage());
+        }
+    }
+
+    // =====================================================
+    // ABS e NEGATE
+    // =====================================================
+    @Test
+    public void testAbs() {
+        assertEquals("5", b("-5").abs().toString());
+        assertEquals("5", b("5").abs().toString());
+        assertEquals("0", b("0").abs().toString());
+        assertEquals("1000000000", b("-1000000000").abs().toString());
+        assertEquals("123456789012345678901234567890",
+                b("-123456789012345678901234567890").abs().toString());
+    }
+
+    @Test
+    public void testAbsNaoAlteraOriginal() {
+        BigInteiro x = b("-5");
+        x.abs();
+        assertEquals("-5", x.toString());
+    }
+
+    @Test
+    public void testNegate() {
+        assertEquals("-5", b("5").negate().toString());
+        assertEquals("5", b("-5").negate().toString());
+        assertEquals("0", b("0").negate().toString());
+        assertEquals("5", b("5").negate().negate().toString());
+    }
+
+    @Test
+    public void testNegateNaoAlteraOriginal() {
+        BigInteiro x = b("5");
+        x.negate();
+        assertEquals("5", x.toString());
+    }
+
+    // =====================================================
+    // ADD
+    // =====================================================
+    @Test
+    public void testAddComZero() {
+        assertEquals("0", b("0").add(b("0")).toString());
+        assertEquals("5", b("0").add(b("5")).toString());
+        assertEquals("5", b("5").add(b("0")).toString());
+        assertEquals("-5", b("0").add(b("-5")).toString());
+        assertEquals("-5", b("-5").add(b("0")).toString());
+    }
+
+    @Test
+    public void testAddPositivos() {
+        assertEquals("5", b("2").add(b("3")).toString());
+        assertEquals("579", b("123").add(b("456")).toString());
+    }
+
+    @Test
+    public void testAddNegativos() {
+        assertEquals("-10", b("-4").add(b("-6")).toString());
+        assertEquals("-579", b("-123").add(b("-456")).toString());
+    }
+
+    @Test
+    public void testAddSinaisOpostos() {
+        assertEquals("-4", b("3").add(b("-7")).toString());
+        assertEquals("4", b("-3").add(b("7")).toString());
+        assertEquals("4", b("7").add(b("-3")).toString());
+        assertEquals("-4", b("-7").add(b("3")).toString());
+    }
+
+    @Test
+    public void testAddResultadoZero() {
+        assertEquals("0", b("5").add(b("-5")).toString());
+        assertEquals("0", b("-5").add(b("5")).toString());
+        assertEquals("0", b("123456789012345678901234567890")
+                .add(b("-123456789012345678901234567890")).toString());
+    }
+
+    @Test
+    public void testAddCarryEntreBlocos() {
+        assertEquals("1000000000", b("999999999").add(b("1")).toString());
+        assertEquals("1000000000000000000", b("999999999999999999").add(b("1")).toString());
+        assertEquals("1999999998", b("999999999").add(b("999999999")).toString());
+    }
+
+    @Test
+    public void testAddTamanhosDiferentes() {
+        assertEquals("1000000000000000005",
+                b("1000000000000000000").add(b("5")).toString());
+        assertEquals("1000000000000000005",
+                b("5").add(b("1000000000000000000")).toString());
+    }
+
+    @Test
+    public void testAddNaoAlteraOperandos() {
+        BigInteiro x = b("999999999");
+        BigInteiro y = b("1");
+        x.add(y);
+        assertEquals("999999999", x.toString());
+        assertEquals("1", y.toString());
+    }
+
+    @Test
+    public void testAddComutativo() {
+        BigInteiro x = b("123456789012345678901234567890");
+        BigInteiro y = b("-987654321098765432109876543210");
+        assertEquals(x.add(y).toString(), y.add(x).toString());
+    }
+
+    // =====================================================
+    // SUB
+    // =====================================================
+    @Test
+    public void testSubBasico() {
+        assertEquals("-2", b("3").sub(b("5")).toString());
+        assertEquals("2", b("5").sub(b("3")).toString());
+        assertEquals("0", b("7").sub(b("7")).toString());
+        assertEquals("8", b("3").sub(b("-5")).toString());
+        assertEquals("-8", b("-3").sub(b("5")).toString());
+        assertEquals("2", b("-3").sub(b("-5")).toString());
+    }
+
+    @Test
+    public void testSubComZero() {
+        assertEquals("5", b("5").sub(b("0")).toString());
+        assertEquals("-5", b("0").sub(b("5")).toString());
+        assertEquals("0", b("0").sub(b("0")).toString());
+    }
+
+    @Test
+    public void testSubBorrowEntreBlocos() {
+        assertEquals("999999999", b("1000000000").sub(b("1")).toString());
+        assertEquals("999999999999999999", b("1000000000000000000").sub(b("1")).toString());
+        assertEquals("1", b("1000000000000000000").sub(b("999999999999999999")).toString());
+    }
+
+    @Test
+    public void testSubIgualAZeroNumeroGrande() {
+        String g = "123456789012345678901234567890";
+        assertEquals("0", b(g).sub(b(g)).toString());
+    }
+
+    @Test
+    public void testSubNaoAlteraOperandos() {
+        BigInteiro x = b("10");
+        BigInteiro y = b("3");
+        x.sub(y);
+        assertEquals("10", x.toString());
+        assertEquals("3", y.toString());
+    }
+
+    // =====================================================
+    // TESTES ALEATÓRIOS CONTRA java.math.BigInteger
+    // =====================================================
+    private static BigInteger aleatorio(Random r) {
+        BigInteger v = new BigInteger(r.nextInt(300) + 1, r);
+        return r.nextBoolean() ? v.negate() : v;
+    }
+
+    @Test
+    public void testConstrutorEToStringAleatorio() {
+        Random r = new Random(1);
+        for (int i = 0; i < 1000; i++) {
+            BigInteger a = aleatorio(r);
+            assertEquals(a.toString(), b(a.toString()).toString());
+        }
+    }
+
+    @Test
+    public void testAddAleatorio() {
+        Random r = new Random(2);
+        for (int i = 0; i < 2000; i++) {
+            BigInteger a = aleatorio(r);
+            BigInteger c = aleatorio(r);
+            assertEquals("a=" + a + " c=" + c,
+                    a.add(c).toString(), b(a.toString()).add(b(c.toString())).toString());
+        }
+    }
+
+    @Test
+    public void testSubAleatorio() {
+        Random r = new Random(3);
+        for (int i = 0; i < 2000; i++) {
+            BigInteger a = aleatorio(r);
+            BigInteger c = aleatorio(r);
+            assertEquals("a=" + a + " c=" + c,
+                    a.subtract(c).toString(), b(a.toString()).sub(b(c.toString())).toString());
+        }
+    }
+
+    @Test
+    public void testAbsNegateAleatorio() {
+        Random r = new Random(4);
+        for (int i = 0; i < 1000; i++) {
+            BigInteger a = aleatorio(r);
+            assertEquals(a.abs().toString(), b(a.toString()).abs().toString());
+            assertEquals(a.negate().toString(), b(a.toString()).negate().toString());
+        }
+    }
+
+    @Test
+    public void testPropriedadeAddSub() {
+        // (a + b) - b == a
+        Random r = new Random(5);
+        for (int i = 0; i < 500; i++) {
+            BigInteiro x = b(aleatorio(r).toString());
+            BigInteiro y = b(aleatorio(r).toString());
+            assertEquals(x.toString(), x.add(y).sub(y).toString());
+        }
     }
 }

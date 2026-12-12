@@ -8,6 +8,9 @@
  * @author user
  */
 public class InteiroNaoValido extends RuntimeException {
+    public InteiroNaoValido(String msg) {
+        super("Inteiro não válido" + msg);
+    }
     public InteiroNaoValido() {
         super("Inteiro não válido");
     }

@@ -9,14 +9,20 @@
  */
 public class BigInteiro {
 
+    private int[] num;  // num[0] = ultimos 9 digitos, num[1] = os 9 seguintes, ....
+    private int sinal; // -1 ou 0 ou +1
+    private static final int BASE = 1_000_000_000;
+
     public BigInteiro() {
         this.num = new int[0];
         this.sinal = 0;
     }
 
-    private int[] num;  // num[0] = ultimos 9 digitos, num[1] = os 9 seguintes, ....
-    private int sinal; // -1 ou 0 ou +1
-    private static final int BASE = 1_000_000_000;
+    // construtor privado: recebe o módulo já normalizado e o sinal
+    private BigInteiro(int[] num, int sinal) {
+        this.num = num;
+        this.sinal = (num.length == 0) ? 0 : sinal;
+    }
 
     public BigInteiro(String value) {
         if (value == null || value.trim().isEmpty()) {
@@ -100,23 +106,120 @@ public class BigInteiro {
         return bint;
     }
 
+    // retira os blocos a 0 no topo
+    private static int[] normalizar(int[] val) {
+        int n = val.length;
+        while (n > 0 && val[n - 1] == 0) {
+            n--;
+        }
+        return (n == val.length) ? val : java.util.Arrays.copyOf(val, n);
+    }
+
+    // comparar os modulos já normalizados 
+    private static int compMag(int[] valA, int[] valB) {
+        if (valA.length != valB.length) {
+            return valA.length < valB.length ? -1 : 1;
+        }
+        for (int i = valA.length - 1; i >= 0; i--) {
+            if (valA[i] != valB[i]) {
+                return valA[i] < valB[i] ? -1 : 1;
+            }
+        }
+        return 0;
+    }
+
+    // abs(a) + abs(b)
+    private static int[] somaMag(int[] valA, int[] valB) {
+        int n = Math.max(valA.length, valB.length);
+        int[] r = new int[n + 1]; // pq n+1? para contar o tamanho todo, de ele for 10 a array vai ser 0 a 9 e n ate 10
+        long carry = 0;
+        for (int i = 0; i < n; i++) {
+            long s = carry;
+            if (i < valA.length) {
+                s += valA[i];
+            }
+            if (i < valB.length) {
+                s += valB[i];
+            }
+            r[i] = (int) (s % BASE);
+            carry = s / BASE;
+        }
+        r[n] = (int) carry;
+        return normalizar(r);
+    }
+
+    // abs(a) - abs(b)
+    private static int[] subMag(int[] valA, int[] valB) {
+        int[] r = new int[valA.length];
+        int borrow = 0;
+        for (int i = 0; i < valA.length; i++) {
+            int d = valA[i] - borrow - (i < valB.length ? valB[i] : 0);
+            if (d < 0) {
+                d += BASE;
+                borrow = 1;
+            } else {
+                borrow = 0;
+            }
+            r[i] = d;
+        }
+        return normalizar(r);
+    }
+
+    // o negate é literalmente negar o sinal
+    public BigInteiro negate() {
+        return new BigInteiro(this.num, -this.sinal);
+    }
+
     public BigInteiro add(BigInteiro val) {
-        BigInteiro resu = new BigInteiro();
-        resu.num = new int[Math.max(this.num.length, val.num.length) + 1];
         int soma_sinais = this.sinal + val.sinal;
         switch (soma_sinais) {
-            case 0:  // se forem sinais diferentes
-                if (this.sinal == -1) {
-                    val.sub(this);
-                } else if (val.sinal == -1) {
-                    this.sub(val);
-                }
-                break;
-            case -2:
-                
-            case -1:
             case 1:
+            case -1:
+                // um dos dois é zero
+                return (this.sinal == 0) ? val : this;
+
             case 2:
-                return resu;
+            case -2:
+                // aq ou são os dois 1 ou -1
+                return new BigInteiro(somaMag(this.num, val.num), this.sinal);
+
+            default:
+                // case 0; -1 + 1
+                if (this.sinal == 0) {
+                    return new BigInteiro();
+                }
+                // sinais opostos: subtrai o menor módulo ao maior
+                int cmp = compMag(this.num, val.num);
+                if (cmp == 0) {
+                    return new BigInteiro();
+                } else if (cmp > 0) {
+                    return new BigInteiro(subMag(this.num, val.num), this.sinal);
+                } else {
+                    return new BigInteiro(subMag(val.num, this.num), val.sinal);
+                }
         }
     }
+
+    public BigInteiro sub(BigInteiro val) {
+        return this.add(val.negate());
+    }
+    
+    @Override
+    public String toString() {
+        if (sinal == 0) {
+            return "0";
+        }
+        StringBuilder sb = new StringBuilder();
+        if (sinal < 0) {
+            sb.append("-");
+        }
+        // bloco mais significante sem zeros a left
+        sb.append(num[num.length - 1]);
+        // os restantes com preenchimento a 9 digits
+        for (int i = num.length - 2; i >= 0; i--)  {
+            sb.append(String.format("%09d", num[i]));
+        }
+        return sb.toString();
+    }
+
+}
