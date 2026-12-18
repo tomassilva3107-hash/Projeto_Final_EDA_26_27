@@ -13,22 +13,15 @@ import java.math.BigInteger;
  */
 public class BigInteiroTest {
 
-    // ---------- atalhos ----------
     private static BigInteiro b(String s) {
         return new BigInteiro(s);
     }
 
-    // =====================================================
-    // CONSTRUTOR POR DEFEITO
-    // =====================================================
     @Test
     public void testConstrutorVazio() {
         assertEquals("0", new BigInteiro().toString());
     }
 
-    // =====================================================
-    // CONSTRUTOR STRING - CASOS VÁLIDOS
-    // =====================================================
     @Test
     public void testConstrutorValoresSimples() {
         assertEquals("0", b("0").toString());
@@ -64,7 +57,6 @@ public class BigInteiroTest {
 
     @Test
     public void testConstrutorZerosNoMeioDosBlocos() {
-        // blocos intermédiários a zero: testa o preenchimento a 9 dígitos
         assertEquals("1000000001000000000", b("1000000001000000000").toString());
         assertEquals("5000000000000000007", b("5000000000000000007").toString());
         assertEquals("100000000000000000000000000", b("100000000000000000000000000").toString());
@@ -77,9 +69,6 @@ public class BigInteiroTest {
         assertEquals("-" + grande, b("-" + grande).toString());
     }
 
-    // =====================================================
-    // CONSTRUTOR STRING - CASOS INVÁLIDOS
-    // =====================================================
     @Test(expected = InteiroNaoValido.class)
     public void testConstrutorNull() {
         new BigInteiro(null);
@@ -161,12 +150,12 @@ public class BigInteiroTest {
     }
 
     /**
-     * Vai FALHAR enquanto o construtor usar Character.isDigit.
+     * vai falhar, enquanto o construtor usar Character.isDigit.
      * Para passar, trocar por (c >= '0' && c <= '9').
      */
     @Test(expected = InteiroNaoValido.class)
     public void testConstrutorDigitoUnicode() {
-        new BigInteiro("\u0661\u0662\u0663"); // dígitos árabe-índicos
+        new BigInteiro("\u0661\u0662\u0663"); 
     }
 
     @Test
@@ -179,9 +168,6 @@ public class BigInteiroTest {
         }
     }
 
-    // =====================================================
-    // ABS e NEGATE
-    // =====================================================
     @Test
     public void testAbs() {
         assertEquals("5", b("-5").abs().toString());
@@ -214,9 +200,6 @@ public class BigInteiroTest {
         assertEquals("5", x.toString());
     }
 
-    // =====================================================
-    // ADD
-    // =====================================================
     @Test
     public void testAddComZero() {
         assertEquals("0", b("0").add(b("0")).toString());
@@ -285,9 +268,6 @@ public class BigInteiroTest {
         assertEquals(x.add(y).toString(), y.add(x).toString());
     }
 
-    // =====================================================
-    // SUB
-    // =====================================================
     @Test
     public void testSubBasico() {
         assertEquals("-2", b("3").sub(b("5")).toString());
@@ -327,9 +307,6 @@ public class BigInteiroTest {
         assertEquals("3", y.toString());
     }
 
-    // =====================================================
-    // TESTES ALEATÓRIOS CONTRA java.math.BigInteger
-    // =====================================================
     private static BigInteger aleatorio(Random r) {
         BigInteger v = new BigInteger(r.nextInt(300) + 1, r);
         return r.nextBoolean() ? v.negate() : v;
@@ -378,7 +355,6 @@ public class BigInteiroTest {
 
     @Test
     public void testPropriedadeAddSub() {
-        // (a + b) - b == a
         Random r = new Random(5);
         for (int i = 0; i < 500; i++) {
             BigInteiro x = b(aleatorio(r).toString());

@@ -203,7 +203,136 @@ public class BigInteiro {
     public BigInteiro sub(BigInteiro val) {
         return this.add(val.negate());
     }
-    
+
+    public static int[] divMagInt(int[] a, int d, int[] rem) {
+        int[] q = new int[a.length];
+        long r = 0;
+        for (int i = a.length - 1; i >= 0; i--) {
+            long cur = r * BASE + a[i];
+            q[i] = (int) (cur / d);
+            r = cur % d;
+        }
+        rem[0] = (int) r;
+        return normalizar(q);
+    }
+
+    public static int[][] divModMag(int[] a, int[] b) {
+        if (compMag(a, b) < 0) {
+            return new int[][]{new int[0], a};
+        }
+        if (b.length == 1) {
+            int[] rem = new int[1];
+            int[] q = divMagInt(a, b[0], rem);
+            return new int[][]{q, normalizar(new int[]{rem[0]})};
+        }
+        int[] q = new int[a.length];
+        int[] resto = new int[0];
+        for (int i = a.length - 1; i >= 0; i--) {
+            int[] novo = new int[resto.length + 1];
+            novo[0] = a[i];
+            System.arraycopy(resto, 0, novo, 1, resto.length);
+            resto = normalizar(novo);
+
+            int lo = 0, hi = BASE - 1;
+            while (lo < hi) {
+                int mid = (int) (((long) lo + hi + 1) / 2);
+                int[] prod = (mid == 0) ? new int[0] : mulMag(b, new int[]{mid});
+                if (compMag(prod, resto) <= 0) {
+                    lo = mid;
+                } else {
+                    hi = mid - 1;
+                }
+            }
+            q[i] = lo;
+            if (lo > 0) {
+                resto = subMag(resto, mulMag(b, new int[]{lo}));
+            }
+        }
+        return new int[][]{normalizar(q), resto};
+    }
+
+    public BigInteiro mod(BigInteiro val) {
+        if (val.sinal == 0) {
+            throw new ArithmeticException("Divisão por zero");
+        }
+        if (this.sinal == 0) {
+            return new BigInteiro();
+        }
+        int[][] qr = divModMag(this.num, val.num);
+        return new BigInteiro(qr[1], this.sinal);
+    }
+
+    public BigInteiro div(BigInteiro val) {
+        if (val.sinal == 0) {
+            throw new ArithmeticException("Divisão por zero");
+        }
+        if (this.sinal == 0) {
+            return new BigInteiro();
+        }
+        int[][] qr = divModMag(this.num, val.num);
+        return new BigInteiro(qr[0], this.sinal * val.sinal);
+    }
+
+    public static int[] mulMag(int[] a, int[] b) {
+        if (a.length == 0 || b.length == 0) {
+            return new int[0];
+        }
+        long[] r = new long[a.length + b.length];
+        for (int i = 0; i < a.length; i++) {
+            long carry = 0;
+            for (int j = 0; j < b.length; j++) {
+                long cur = r[i + j] + (long) a[i] * b[j] + carry;
+                r[i + j] = cur % BASE;
+                carry = cur / BASE;
+            }
+            int k = i + b.length;
+            while (carry > 0) {
+                long cur = r[k] + carry;
+                r[k] = cur % BASE;
+                carry = cur / BASE;
+                k++;
+            }
+        }
+        int[] res = new int[r.length];
+        for (int i = 0; i < r.length; i++) {
+            res[i] = (int) r[i];
+        }
+        return normalizar(res);
+
+    }
+
+    public BigInteiro mul(BigInteiro val) {
+        if (this.sinal == 0 || val.sinal == 0) {
+            return new BigInteiro();
+        }
+        return new BigInteiro(mulMag(this.num, val.num), this.sinal * val.sinal);
+    }
+
+    public int compareTo(BigInteiro val) {
+        if (this.sinal != val.sinal) {
+            return Integer.compare(this.sinal, val.sinal);
+        }
+        int c = compMag(this.num, val.num);
+        return this.sinal >= 0 ? c : -c;
+    }
+
+    @Override
+    public boolean equals(Object x) {
+        if (this == x) {
+            return true;
+        }
+        if (!(x instanceof BigInteiro)) {
+            return false;
+        }
+        BigInteiro o = (BigInteiro) x;
+        return this.sinal == o.sinal && java.util.Arrays.equals(this.num, o.num);
+    }
+
+    @Override
+    public int hashCode() {
+        return 31 * sinal + java.util.Arrays.hashCode(num);
+    }
+
     @Override
     public String toString() {
         if (sinal == 0) {
@@ -216,7 +345,7 @@ public class BigInteiro {
         // bloco mais significante sem zeros a left
         sb.append(num[num.length - 1]);
         // os restantes com preenchimento a 9 digits
-        for (int i = num.length - 2; i >= 0; i--)  {
+        for (int i = num.length - 2; i >= 0; i--) {
             sb.append(String.format("%09d", num[i]));
         }
         return sb.toString();
