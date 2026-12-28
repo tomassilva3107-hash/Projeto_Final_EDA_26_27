@@ -149,10 +149,6 @@ public class BigInteiroTest {
         new BigInteiro("- 5");
     }
 
-    /**
-     * vai falhar, enquanto o construtor usar Character.isDigit.
-     * Para passar, trocar por (c >= '0' && c <= '9').
-     */
     @Test(expected = InteiroNaoValido.class)
     public void testConstrutorDigitoUnicode() {
         new BigInteiro("\u0661\u0662\u0663"); 

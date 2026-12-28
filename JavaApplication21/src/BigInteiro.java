@@ -7,7 +7,7 @@
  *
  * @author tomas
  */
-public class BigInteiro {
+public class BigInteiro implements Comparable<BigInteiro> {
 
     private int[] num;  // num[0] = ultimos 9 digitos, num[1] = os 9 seguintes, ....
     private int sinal; // -1 ou 0 ou +1
@@ -18,7 +18,7 @@ public class BigInteiro {
         this.sinal = 0;
     }
 
-    // construtor privado: recebe o módulo já normalizado e o sinal
+    // Construtor privado: recebe o módulo já normalizado e o sinal
     private BigInteiro(int[] num, int sinal) {
         this.num = num;
         this.sinal = (num.length == 0) ? 0 : sinal;
@@ -46,7 +46,8 @@ public class BigInteiro {
                 inicioDigitos = 1;
                 break;
             default:
-                if (!Character.isDigit(primeiro)) {
+                // Para recusar unicode não-ASCII(ao invés de Character.isDigit())
+                if (primeiro < '0' || primeiro > '9') {
                     throw new InteiroNaoValido();
                 }
                 break;
@@ -59,7 +60,8 @@ public class BigInteiro {
 
         // Validar que todos os restantes caracteres são dígitos
         for (int i = inicioDigitos; i < limpo.length(); i++) {
-            if (!Character.isDigit(limpo.charAt(i))) {
+            char c = limpo.charAt(i);
+            if (c < '0' || c > '9') {
                 throw new InteiroNaoValido();
             }
         }
@@ -106,7 +108,7 @@ public class BigInteiro {
         return bint;
     }
 
-    // retira os blocos a 0 no topo
+    // Retira os blocos a 0 no topo
     private static int[] normalizar(int[] val) {
         int n = val.length;
         while (n > 0 && val[n - 1] == 0) {
@@ -115,7 +117,7 @@ public class BigInteiro {
         return (n == val.length) ? val : java.util.Arrays.copyOf(val, n);
     }
 
-    // comparar os modulos já normalizados 
+    // Comparar os modulos já normalizados 
     private static int compMag(int[] valA, int[] valB) {
         if (valA.length != valB.length) {
             return valA.length < valB.length ? -1 : 1;
@@ -165,7 +167,7 @@ public class BigInteiro {
         return normalizar(r);
     }
 
-    // o negate é literalmente negar o sinal
+    // O negate é literalmente negar o sinal
     public BigInteiro negate() {
         return new BigInteiro(this.num, -this.sinal);
     }
@@ -180,7 +182,7 @@ public class BigInteiro {
 
             case 2:
             case -2:
-                // aq ou são os dois 1 ou -1
+                // Aqui ou são os dois 1 ou -1
                 return new BigInteiro(somaMag(this.num, val.num), this.sinal);
 
             default:
@@ -188,7 +190,7 @@ public class BigInteiro {
                 if (this.sinal == 0) {
                     return new BigInteiro();
                 }
-                // sinais opostos: subtrai o menor módulo ao maior
+                // Sinais opostos: subtrai o menor módulo ao maior
                 int cmp = compMag(this.num, val.num);
                 if (cmp == 0) {
                     return new BigInteiro();
@@ -204,7 +206,7 @@ public class BigInteiro {
         return this.add(val.negate());
     }
 
-    public static int[] divMagInt(int[] a, int d, int[] rem) {
+    private static int[] divMagInt(int[] a, int d, int[] rem) {
         int[] q = new int[a.length];
         long r = 0;
         for (int i = a.length - 1; i >= 0; i--) {
@@ -216,7 +218,7 @@ public class BigInteiro {
         return normalizar(q);
     }
 
-    public static int[][] divModMag(int[] a, int[] b) {
+    private static int[][] divModMag(int[] a, int[] b) {
         if (compMag(a, b) < 0) {
             return new int[][]{new int[0], a};
         }
@@ -273,7 +275,7 @@ public class BigInteiro {
         return new BigInteiro(qr[0], this.sinal * val.sinal);
     }
 
-    public static int[] mulMag(int[] a, int[] b) {
+    private static int[] mulMag(int[] a, int[] b) {
         if (a.length == 0 || b.length == 0) {
             return new int[0];
         }
@@ -308,6 +310,7 @@ public class BigInteiro {
         return new BigInteiro(mulMag(this.num, val.num), this.sinal * val.sinal);
     }
 
+    @Override
     public int compareTo(BigInteiro val) {
         if (this.sinal != val.sinal) {
             return Integer.compare(this.sinal, val.sinal);
