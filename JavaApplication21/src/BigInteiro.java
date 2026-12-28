@@ -401,6 +401,7 @@ public class BigInteiro implements Comparable<BigInteiro> {
     }
 
     public boolean isPrime() {
+        // Casos base e filtro rápido
         if (this.sinal <= 0) {
             return false;
         }
@@ -415,11 +416,11 @@ public class BigInteiro implements Comparable<BigInteiro> {
                 return false;
             }
         }
-        // Miller-Rabin
         if (this.num.length == 1 && this.num[0] < 41 * 41) {
             return true;
         }
-
+        
+        // n − 1 = d ⋅ 2^s
         int[] um = new int[]{1};
         int[] nMenosUm = subMag(this.num, um);
         int[] d = nMenosUm;
@@ -429,7 +430,8 @@ public class BigInteiro implements Comparable<BigInteiro> {
             d = divMagInt(d, 2, res);
             s++;
         }
-
+        
+        // Teste Miller-Rabin para cada base
         for (int a : PRIMOS_PEQUENOS) {
             int[] x = modPowMag(new int[]{a}, d, this.num);
             if (compMag(x, um) == 0 || compMag(x, nMenosUm) == 0) {
