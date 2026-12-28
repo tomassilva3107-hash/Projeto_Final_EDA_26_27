@@ -12,6 +12,8 @@ public class BigInteiro implements Comparable<BigInteiro> {
     private int[] num;  // num[0] = ultimos 9 digitos, num[1] = os 9 seguintes, ....
     private int sinal; // -1 ou 0 ou +1
     private static final int BASE = 1_000_000_000;
+    private static final int[] MAX_LONG_MAG = {854_775_807, 223_372_036, 9};
+    private static final int[] MIN_LONG_MAG = {854_775_808, 223_372_036, 9};
 
     public BigInteiro() {
         this.num = new int[0];
@@ -355,6 +357,21 @@ public class BigInteiro implements Comparable<BigInteiro> {
             throw new InteiroNaoValido("O valor não cabe num int");
         }
         return (int) valor;
+    }
+
+    public long longValue() {
+        if (this.sinal == 0) {
+            return 0L;
+        }
+        int[] limite = (this.sinal > 0) ? MAX_LONG_MAG : MIN_LONG_MAG;
+        if (compMag(this.num, limite) > 0) {
+            throw new InteiroNaoValido("O valor não cabe num long");
+        }
+        long valor = 0;
+        for (int i = this.num.length - 1; i >= 0; i--) {
+            valor = valor * BASE + (long) this.sinal * this.num[i];
+        }
+        return valor;
     }
 
     @Override

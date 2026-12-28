@@ -472,4 +472,54 @@ public class BigInteiroTest {
             assertEquals(v, b(String.valueOf(v)).intValue());
         }
     }
+
+    @Test
+    public void testLongValueBasico() {
+        assertEquals(0L, b("0").longValue());
+        assertEquals(1L, b("1").longValue());
+        assertEquals(-1L, b("-1").longValue());
+        assertEquals(42L, b("42").longValue());
+        assertEquals(-123456L, b("-123456").longValue());
+        assertEquals(999999999L, b("999999999").longValue());
+        assertEquals(1000000000L, b("1000000000").longValue());
+        assertEquals((long) Integer.MAX_VALUE, b("2147483647").longValue());
+        assertEquals((long) Integer.MIN_VALUE, b("-2147483648").longValue());
+        assertEquals(1000000000000000000L, b("1000000000000000000").longValue());
+        assertEquals(-1000000000000000000L, b("-1000000000000000000").longValue());
+    }
+
+    @Test
+    public void testLongValueLimites() {
+        assertEquals(Long.MAX_VALUE, b("9223372036854775807").longValue());
+        assertEquals(Long.MIN_VALUE, b("-9223372036854775808").longValue());
+    }
+
+    @Test(expected = InteiroNaoValido.class)
+    public void testLongValueAcimaDoMaximo() {
+        b("9223372036854775808").longValue();
+    }
+
+    @Test(expected = InteiroNaoValido.class)
+    public void testLongValueAbaixoDoMinimo() {
+        b("-9223372036854775809").longValue();
+    }
+
+    @Test(expected = InteiroNaoValido.class)
+    public void testLongValueNumeroMuitoGrande() {
+        b("1000000000000000000000000000").longValue();
+    }
+
+    @Test(expected = InteiroNaoValido.class)
+    public void testLongValueNumeroMuitoGrandeNegativo() {
+        b("-1000000000000000000000000000").longValue();
+    }
+
+    @Test
+    public void testLongValueAleatorio() {
+        Random r = new Random(8);
+        for (int i = 0; i < 500; i++) {
+            long v = r.nextLong();
+            assertEquals(v, b(String.valueOf(v)).longValue());
+        }
+    }
 }
