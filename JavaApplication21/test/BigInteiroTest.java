@@ -358,4 +358,70 @@ public class BigInteiroTest {
             assertEquals(x.toString(), x.add(y).sub(y).toString());
         }
     }
+
+    @Test
+    public void testPowExpoenteZero() {
+        assertEquals("1", b("0").pow(0).toString());
+        assertEquals("1", b("5").pow(0).toString());
+        assertEquals("1", b("-5").pow(0).toString());
+        assertEquals("1", b("1234567890123456789012345").pow(0).toString());
+    }
+
+    @Test
+    public void testPowBaseZero() {
+        assertEquals("0", b("0").pow(1).toString());
+        assertEquals("0", b("0").pow(10).toString());
+    }
+
+    @Test
+    public void testPowBaseUmEMenosUm() {
+        assertEquals("1", b("1").pow(0).toString());
+        assertEquals("1", b("1").pow(Integer.MAX_VALUE).toString());
+        assertEquals("1", b("-1").pow(0).toString());
+        assertEquals("-1", b("-1").pow(1).toString());
+        assertEquals("1", b("-1").pow(2).toString());
+        assertEquals("-1", b("-1").pow(Integer.MAX_VALUE).toString());
+        assertEquals("1", b("-1").pow(1000000000).toString());
+    }
+
+    @Test
+    public void testPowBasico() {
+        assertEquals("2", b("2").pow(1).toString());
+        assertEquals("1024", b("2").pow(10).toString());
+        assertEquals("-8", b("-2").pow(3).toString());
+        assertEquals("16", b("-2").pow(4).toString());
+        assertEquals("1000000000000000000", b("10").pow(18).toString());
+        assertEquals("999999998000000001", b("999999999").pow(2).toString());
+    }
+
+    @Test
+    public void testPowNaoAlteraOriginal() {
+        BigInteiro x = b("-1234567890");
+        x.pow(5);
+        assertEquals("-1234567890", x.toString());
+    }
+
+    @Test(expected = ArithmeticException.class)
+    public void testPowExpoenteNegativo() {
+        b("2").pow(-1);
+    }
+
+    @Test
+    public void testPowAleatorio() {
+        Random r = new Random(6);
+        for (int i = 0; i < 200; i++) {
+            BigInteger a;
+            if (r.nextInt(10) == 0) {
+                a = BigInteger.ZERO;
+            } else {
+                a = new BigInteger(r.nextInt(100) + 1, r);
+                if (r.nextBoolean()) {
+                    a = a.negate();
+                }
+            }
+            int e = r.nextInt(21);
+            assertEquals("a=" + a + " e=" + e,
+                    a.pow(e).toString(), b(a.toString()).pow(e).toString());
+        }
+    }
 }

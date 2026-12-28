@@ -310,6 +310,36 @@ public class BigInteiro implements Comparable<BigInteiro> {
         return new BigInteiro(mulMag(this.num, val.num), this.sinal * val.sinal);
     }
 
+    public BigInteiro pow(int expoente) {
+        if (expoente < 0) {
+            throw new ArithmeticException("Expoente negativo");
+        }
+        if (expoente == 0) {
+            return new BigInteiro(new int[]{1}, 1);
+        }
+        if (this.sinal == 0) {
+            return new BigInteiro();
+        }
+        int sinalResultado = (this.sinal < 0 && (expoente & 1) == 1) ? -1 : 1;
+        if (this.num.length == 1 && this.num[0] == 1) {
+            return new BigInteiro(new int[]{1}, sinalResultado);
+        }
+
+        int[] resultado = new int[]{1};
+        int[] base = this.num;
+        int e = expoente;
+        while (e > 0) {
+            if ((e & 1) == 1) {
+                resultado = mulMag(resultado, base);
+            }
+            e >>>= 1;
+            if (e > 0) {
+                base = mulMag(base, base);
+            }
+        }
+        return new BigInteiro(resultado, sinalResultado);
+    }
+
     @Override
     public int compareTo(BigInteiro val) {
         if (this.sinal != val.sinal) {
