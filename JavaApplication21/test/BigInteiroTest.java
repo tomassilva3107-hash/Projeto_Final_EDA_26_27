@@ -522,4 +522,55 @@ public class BigInteiroTest {
             assertEquals(v, b(String.valueOf(v)).longValue());
         }
     }
+
+    @Test
+    public void testIsPrimeNegativosZeroUm() {
+        assertFalse(b("-10").isPrime());
+        assertFalse(b("-7").isPrime());
+        assertFalse(b("-2").isPrime());
+        assertFalse(b("-1").isPrime());
+        assertFalse(b("0").isPrime());
+        assertFalse(b("1").isPrime());
+    }
+
+    @Test
+    public void testIsPrimePequenos() {
+        for (int n = 2; n <= 200; n++) {
+            assertEquals("n=" + n,
+                    BigInteger.valueOf(n).isProbablePrime(100),
+                    b(String.valueOf(n)).isPrime());
+        }
+    }
+
+    @Test
+    public void testIsPrimeGrandes() {
+        assertTrue(b("2147483647").isPrime());
+        assertTrue(b("2305843009213693951").isPrime());
+        assertTrue(b("618970019642690137449562111").isPrime());
+        assertTrue(b("170141183460469231731687303715884105727").isPrime());
+
+        assertFalse(b("2147483646").isPrime());
+        assertFalse(b("2147483649").isPrime());
+        assertFalse(b("2305843009213693953").isPrime());
+        assertFalse(b("100000000000000000000").isPrime());
+    }
+
+    @Test
+    public void testIsPrimeCarmichaelEPseudoprimos() {
+        assertFalse(b("561").isPrime());
+        assertFalse(b("1105").isPrime());
+        assertFalse(b("1729").isPrime());
+        assertFalse(b("341550071728321").isPrime());
+    }
+
+    @Test
+    public void testIsPrimeAleatorio() {
+        Random r = new Random(9);
+        for (int i = 0; i < 50; i++) {
+            BigInteger a = new BigInteger(r.nextInt(60) + 10, r);
+            assertEquals("a=" + a, a.isProbablePrime(50), b(a.toString()).isPrime());
+            BigInteger p = a.nextProbablePrime();
+            assertTrue("p=" + p, b(p.toString()).isPrime());
+        }
+    }
 }

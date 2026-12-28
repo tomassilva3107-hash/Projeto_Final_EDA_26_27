@@ -14,6 +14,7 @@ public class BigInteiro implements Comparable<BigInteiro> {
     private static final int BASE = 1_000_000_000;
     private static final int[] MAX_LONG_MAG = {854_775_807, 223_372_036, 9};
     private static final int[] MIN_LONG_MAG = {854_775_808, 223_372_036, 9};
+    private static final int[] PRIMOS_PEQUENOS = {2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37};
 
     public BigInteiro() {
         this.num = new int[0];
@@ -135,7 +136,7 @@ public class BigInteiro implements Comparable<BigInteiro> {
     // abs(a) + abs(b)
     private static int[] somaMag(int[] valA, int[] valB) {
         int n = Math.max(valA.length, valB.length);
-        int[] r = new int[n + 1]; // pq n+1? para contar o tamanho todo, de ele for 10 a array vai ser 0 a 9 e n ate 10
+        int[] r = new int[n + 1]; // Porque n+1?, para contar o tamanho todo, se ele for 10, o array vai ser de 0 a 9 e não até 10
         long carry = 0;
         for (int i = 0; i < n; i++) {
             long s = carry;
@@ -208,7 +209,7 @@ public class BigInteiro implements Comparable<BigInteiro> {
         return this.add(val.negate());
     }
 
-    private static int[] divMagInt(int[] a, int d, int[] rem) {
+    private static int[] divMagInt(int[] a, int d, int[] res) {
         int[] q = new int[a.length];
         long r = 0;
         for (int i = a.length - 1; i >= 0; i--) {
@@ -216,7 +217,7 @@ public class BigInteiro implements Comparable<BigInteiro> {
             q[i] = (int) (cur / d);
             r = cur % d;
         }
-        rem[0] = (int) r;
+        res[0] = (int) r;
         return normalizar(q);
     }
 
@@ -225,9 +226,9 @@ public class BigInteiro implements Comparable<BigInteiro> {
             return new int[][]{new int[0], a};
         }
         if (b.length == 1) {
-            int[] rem = new int[1];
-            int[] q = divMagInt(a, b[0], rem);
-            return new int[][]{q, normalizar(new int[]{rem[0]})};
+            int[] res = new int[1];
+            int[] q = divMagInt(a, b[0], res);
+            return new int[][]{q, normalizar(new int[]{res[0]})};
         }
         int[] q = new int[a.length];
         int[] resto = new int[0];
@@ -372,6 +373,84 @@ public class BigInteiro implements Comparable<BigInteiro> {
             valor = valor * BASE + (long) this.sinal * this.num[i];
         }
         return valor;
+    }
+
+    private static int modMagInt(int[] a, int d) {
+        long r = 0;
+        for (int i = a.length - 1; i >= 0; i--) {
+            r = (r * BASE + a[i]) % d;
+        }
+        return (int) r;
+    }
+
+    private static int[] modPowMag(int[] base, int[] exp, int[] mod) {
+        int[] resultado = new int[]{1};
+        int[] b = divModMag(base, mod)[1];
+        int[] e = exp;
+        int[] res = new int[1];
+        while (e.length > 0) {
+            if ((e[0] & 1) == 1) {
+                resultado = divModMag(mulMag(resultado, b), mod)[1];
+            }
+            e = divMagInt(e, 2, res);
+            if (e.length > 0) {
+                b = divModMag(mulMag(b, b), mod)[1];
+            }
+        }
+        return resultado;
+    }
+
+    public boolean isPrime() {
+        if (this.sinal <= 0) {
+            return false;
+        }
+        if (this.num.length == 1 && this.num[0] == 1) {
+            return false;
+        }
+        for (int p : PRIMOS_PEQUENOS) {
+            if (this.num.length == 1 && this.num[0] == p) {
+                return true;
+            }
+            if (modMagInt(this.num, p) == 0) {
+                return false;
+            }
+        }
+        // Miller-Rabin
+        if (this.num.length == 1 && this.num[0] < 41 * 41) {
+            return true;
+        }
+
+        int[] um = new int[]{1};
+        int[] nMenosUm = subMag(this.num, um);
+        int[] d = nMenosUm;
+        int s = 0;
+        int[] res = new int[1];
+        while ((d[0] & 1) == 0) {
+            d = divMagInt(d, 2, res);
+            s++;
+        }
+
+        for (int a : PRIMOS_PEQUENOS) {
+            int[] x = modPowMag(new int[]{a}, d, this.num);
+            if (compMag(x, um) == 0 || compMag(x, nMenosUm) == 0) {
+                continue;
+            }
+            boolean composto = true;
+            for (int r = 1; r < s; r++) {
+                x = divModMag(mulMag(x, x), this.num)[1];
+                if (compMag(x, nMenosUm) == 0) {
+                    composto = false;
+                    break;
+                }
+                if (compMag(x, um) == 0) {
+                    break;
+                }
+            }
+            if (composto) {
+                return false;
+            }
+        }
+        return true;
     }
 
     @Override
