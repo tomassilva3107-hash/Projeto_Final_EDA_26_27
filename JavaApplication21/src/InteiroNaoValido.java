@@ -5,7 +5,7 @@
 
 /**
  *
- * @author user
+ * @author tomas
  */
 public class InteiroNaoValido extends RuntimeException {
     public InteiroNaoValido(String msg) {
