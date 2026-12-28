@@ -424,4 +424,52 @@ public class BigInteiroTest {
                     a.pow(e).toString(), b(a.toString()).pow(e).toString());
         }
     }
+
+    @Test
+    public void testIntValueBasico() {
+        assertEquals(0, b("0").intValue());
+        assertEquals(1, b("1").intValue());
+        assertEquals(-1, b("-1").intValue());
+        assertEquals(42, b("42").intValue());
+        assertEquals(-123456, b("-123456").intValue());
+        assertEquals(999999999, b("999999999").intValue());
+        assertEquals(-999999999, b("-999999999").intValue());
+        assertEquals(1000000000, b("1000000000").intValue());
+        assertEquals(-1000000000, b("-1000000000").intValue());
+    }
+
+    @Test
+    public void testIntValueLimites() {
+        assertEquals(Integer.MAX_VALUE, b("2147483647").intValue());
+        assertEquals(Integer.MIN_VALUE, b("-2147483648").intValue());
+    }
+
+    @Test(expected = InteiroNaoValido.class)
+    public void testIntValueAcimaDoMaximo() {
+        b("2147483648").intValue();
+    }
+
+    @Test(expected = InteiroNaoValido.class)
+    public void testIntValueAbaixoDoMinimo() {
+        b("-2147483649").intValue();
+    }
+
+    @Test(expected = InteiroNaoValido.class)
+    public void testIntValueNumeroMuitoGrande() {
+        b("1000000000000000000").intValue();
+    }
+
+    @Test(expected = InteiroNaoValido.class)
+    public void testIntValueNumeroMuitoGrandeNegativo() {
+        b("-999999999999999999999").intValue();
+    }
+
+    @Test
+    public void testIntValueAleatorio() {
+        Random r = new Random(7);
+        for (int i = 0; i < 500; i++) {
+            int v = r.nextInt();
+            assertEquals(v, b(String.valueOf(v)).intValue());
+        }
+    }
 }

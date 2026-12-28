@@ -12,5 +12,7 @@ public class Main {
         System.out.println("OI tomas");
         System.out.println("verificar o fix dado");
         System.out.println("Verificar o fix dado");
+        BigInteiro b1 = new BigInteiro("1000000");
+        System.out.println(b1.intValue());
     }
 }

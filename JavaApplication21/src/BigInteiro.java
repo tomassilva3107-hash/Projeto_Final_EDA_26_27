@@ -340,6 +340,23 @@ public class BigInteiro implements Comparable<BigInteiro> {
         return new BigInteiro(resultado, sinalResultado);
     }
 
+    public int intValue() {
+        if (this.sinal == 0) {
+            return 0;
+        }
+        if (this.num.length > 2) {
+            throw new InteiroNaoValido("O valor não cabe num int");
+        }
+        long valor = (this.num.length == 2)
+                ? (long) this.num[1] * BASE + this.num[0]
+                : this.num[0];
+        valor *= this.sinal;
+        if (valor < Integer.MIN_VALUE || valor > Integer.MAX_VALUE) {
+            throw new InteiroNaoValido("O valor não cabe num int");
+        }
+        return (int) valor;
+    }
+
     @Override
     public int compareTo(BigInteiro val) {
         if (this.sinal != val.sinal) {
@@ -375,15 +392,13 @@ public class BigInteiro implements Comparable<BigInteiro> {
         if (sinal < 0) {
             sb.append("-");
         }
-        // Bloco mais significante sem zeros a left
+        // Bloco mais significante sem zeros à esquerda
         sb.append(num[num.length - 1]);
-        // Os restantes com preenchimento a 9 digits
+        // Os restantes com preenchimento a 9 dígitos
         for (int i = num.length - 2; i >= 0; i--) {
             sb.append(String.format("%09d", num[i]));
         }
         return sb.toString();
     }
     
-    
-
 }
