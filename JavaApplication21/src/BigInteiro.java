@@ -345,13 +345,15 @@ public class BigInteiro implements Comparable<BigInteiro> {
         if (sinal < 0) {
             sb.append("-");
         }
-        // bloco mais significante sem zeros a left
+        // Bloco mais significante sem zeros a left
         sb.append(num[num.length - 1]);
-        // os restantes com preenchimento a 9 digits
+        // Os restantes com preenchimento a 9 digits
         for (int i = num.length - 2; i >= 0; i--) {
             sb.append(String.format("%09d", num[i]));
         }
         return sb.toString();
     }
+    
+    
 
 }
