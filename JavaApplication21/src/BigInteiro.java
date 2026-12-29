@@ -29,7 +29,7 @@ public class BigInteiro implements Comparable<BigInteiro> {
 
     public BigInteiro(String value) {
         if (value == null || value.trim().isEmpty()) {
-            throw new InteiroNaoValido();
+            throw new InteiroNaoValido("String vazia");
         }
 
         String limpo = value.trim();
@@ -51,21 +51,21 @@ public class BigInteiro implements Comparable<BigInteiro> {
             default:
                 // Para recusar unicode não-ASCII(ao invés de Character.isDigit())
                 if (primeiro < '0' || primeiro > '9') {
-                    throw new InteiroNaoValido();
+                    throw new InteiroNaoValido("Caractere fora dos limites de base decimal");
                 }
                 break;
         }
 
         // Se tinha apenas '+' ou '-' sem dígitos a seguir
         if (inicioDigitos == limpo.length()) {
-            throw new InteiroNaoValido();
+            throw new InteiroNaoValido("String sem número");
         }
 
         // Validar que todos os restantes caracteres são dígitos
         for (int i = inicioDigitos; i < limpo.length(); i++) {
             char c = limpo.charAt(i);
             if (c < '0' || c > '9') {
-                throw new InteiroNaoValido();
+                throw new InteiroNaoValido("Caractere fora dos limites de base decimal");
             }
         }
 
@@ -453,6 +453,42 @@ public class BigInteiro implements Comparable<BigInteiro> {
             }
         }
         return true;
+    }
+    
+    // É par
+    public boolean isEven() {
+        return this.sinal == 0 || (this.num[0] & 1) == 0;
+    }
+    
+    // É ímpar
+    public boolean isOdd() {
+        return !isEven();
+    }
+
+    // Máximo divisor comum ( Algoritmo de Euclides)
+    public BigInteiro gcd(BigInteiro val) {
+        if (this.sinal == 0) {
+            return val.abs();
+        }
+        if (val.sinal == 0) {
+            return this.abs();
+        }
+        int[] a = this.num;
+        int[] b = val.num;
+        while (b.length > 0) {
+            int[] resto = divModMag(a, b)[1];
+            a = b;
+            b = resto;
+        }
+        return new BigInteiro(a.clone(), 1);
+    }
+
+    // Mínimo múltiplo comum
+    public BigInteiro lcm(BigInteiro val) {
+        if (this.sinal == 0 || val.sinal == 0) {
+            return new BigInteiro();
+        }
+        return this.div(this.gcd(val)).mul(val).abs();
     }
 
     @Override

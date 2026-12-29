@@ -9,10 +9,8 @@
  */
 public class Main {
     public static void main(String[] args) {
-        System.out.println("OI tomas");
-        System.out.println("verificar o fix dado");
-        System.out.println("Verificar o fix dado");
-        BigInteiro b1 = new BigInteiro("1000000");
-        System.out.println(b1.intValue());
+        BigInteiro b1 = new BigInteiro("1234998765478124552");
+        BigInteiro b2 = new BigInteiro("3369499888541321372");
+        System.out.println(b1.sub(b2));
     }
 }

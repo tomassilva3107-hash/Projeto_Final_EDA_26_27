@@ -573,4 +573,288 @@ public class BigInteiroTest {
             assertTrue("p=" + p, b(p.toString()).isPrime());
         }
     }
+
+    @Test
+    public void testIsEvenEIsOdd() {
+        String[] pares = {"0", "2", "-2", "1000000000", "-1000000000", "123456789012345678901234567890"};
+        for (String s : pares) {
+            BigInteiro x = b(s);
+            assertTrue("isEven falhou para " + s, x.isEven());
+            assertFalse("isOdd falhou para " + s, x.isOdd());
+        }
+
+        String[] impares = {"1", "-1", "1000000001", "-1000000001", "-123456789012345678901234567891"};
+        for (String s : impares) {
+            BigInteiro x = b(s);
+            assertFalse("isEven falhou para " + s, x.isEven());
+            assertTrue("isOdd falhou para " + s, x.isOdd());
+        }
+    }
+
+    @Test
+    public void testIsEvenEIsOddAleatorio() {
+        Random r = new Random(10);
+        for (int i = 0; i < 200; i++) {
+            BigInteger a = aleatorio(r);
+            BigInteiro x = b(a.toString());
+            assertEquals("isEven a=" + a, !a.testBit(0), x.isEven());
+            assertEquals("isOdd a=" + a, a.testBit(0), x.isOdd());
+        }
+    }
+
+    @Test
+    public void testMulComZero() {
+        assertEquals("0", b("0").mul(b("0")).toString());
+        assertEquals("0", b("0").mul(b("5")).toString());
+        assertEquals("0", b("5").mul(b("0")).toString());
+        assertEquals("0", b("0").mul(b("-5")).toString());
+        assertEquals("0", b("-5").mul(b("0")).toString());
+    }
+
+    @Test
+    public void testMulBasicoESinais() {
+        assertEquals("6", b("2").mul(b("3")).toString());
+        assertEquals("-6", b("-2").mul(b("3")).toString());
+        assertEquals("-6", b("2").mul(b("-3")).toString());
+        assertEquals("6", b("-2").mul(b("-3")).toString());
+        assertEquals("42", b("42").mul(b("1")).toString());
+        assertEquals("-42", b("42").mul(b("-1")).toString());
+        assertEquals("999999998000000001", b("999999999").mul(b("999999999")).toString());
+        assertEquals("1000000000000000000", b("1000000000").mul(b("1000000000")).toString());
+
+        BigInteiro x = b("999999999");
+        BigInteiro y = b("-1234567890");
+        x.mul(y);
+        assertEquals("999999999", x.toString());
+        assertEquals("-1234567890", y.toString());
+    }
+
+    @Test
+    public void testMulAleatorio() {
+        Random r = new Random(11);
+        for (int i = 0; i < 500; i++) {
+            BigInteger a = aleatorio(r);
+            BigInteger c = aleatorio(r);
+            assertEquals("a=" + a + " c=" + c,
+                    a.multiply(c).toString(), b(a.toString()).mul(b(c.toString())).toString());
+        }
+    }
+
+    @Test
+    public void testDivBasicoESinais() {
+        assertEquals("3", b("10").div(b("3")).toString());
+        assertEquals("-3", b("-10").div(b("3")).toString());
+        assertEquals("-3", b("10").div(b("-3")).toString());
+        assertEquals("3", b("-10").div(b("-3")).toString());
+        assertEquals("0", b("0").div(b("5")).toString());
+        assertEquals("0", b("3").div(b("5")).toString());
+        assertEquals("0", b("-3").div(b("5")).toString());
+        assertEquals("42", b("42").div(b("1")).toString());
+        assertEquals("-42", b("42").div(b("-1")).toString());
+        assertEquals("1", b("42").div(b("42")).toString());
+    }
+
+    @Test
+    public void testDivMultiBloco() {
+        assertEquals("1000000001", b("1000000000000000000").div(b("999999999")).toString());
+        assertEquals("1000000000", b("1000000000000000000").div(b("1000000000")).toString());
+        assertEquals("2", b("2469135780246913583").div(b("1234567890123456789")).toString());
+        assertEquals("1000000000000000",
+                b("1000000000000000000000000000000").div(b("1000000000000000")).toString());
+
+        BigInteiro x = b("1000000000000000000");
+        BigInteiro y = b("1000000000");
+        x.div(y);
+        assertEquals("1000000000000000000", x.toString());
+        assertEquals("1000000000", y.toString());
+    }
+
+    @Test(expected = ArithmeticException.class)
+    public void testDivPorZero() {
+        b("10").div(b("0"));
+    }
+
+    @Test
+    public void testDivAleatorio() {
+        Random r = new Random(12);
+        for (int i = 0; i < 200; i++) {
+            BigInteger a = aleatorio(r);
+            BigInteger c = aleatorio(r);
+            while (c.signum() == 0) {
+                c = aleatorio(r);
+            }
+            assertEquals("a=" + a + " c=" + c,
+                    a.divide(c).toString(), b(a.toString()).div(b(c.toString())).toString());
+        }
+    }
+
+    @Test
+    public void testModBasicoESinais() {
+        assertEquals("1", b("10").mod(b("3")).toString());
+        assertEquals("-1", b("-10").mod(b("3")).toString());
+        assertEquals("1", b("10").mod(b("-3")).toString());
+        assertEquals("-1", b("-10").mod(b("-3")).toString());
+        assertEquals("0", b("0").mod(b("5")).toString());
+        assertEquals("0", b("10").mod(b("5")).toString());
+        assertEquals("0", b("-10").mod(b("5")).toString());
+        assertEquals("3", b("3").mod(b("5")).toString());
+        assertEquals("-3", b("-3").mod(b("5")).toString());
+        assertEquals("7", b("1000000000000000007").mod(b("1000000000")).toString());
+        assertEquals("-7", b("-1000000000000000007").mod(b("1000000000")).toString());
+    }
+
+    @Test(expected = ArithmeticException.class)
+    public void testModPorZero() {
+        b("10").mod(b("0"));
+    }
+
+    @Test
+    public void testModAleatorioEIdentidadeDivMod() {
+        Random r = new Random(13);
+        for (int i = 0; i < 200; i++) {
+            BigInteger a = aleatorio(r);
+            BigInteger c = aleatorio(r);
+            while (c.signum() == 0) {
+                c = aleatorio(r);
+            }
+            BigInteiro ba = b(a.toString());
+            BigInteiro bc = b(c.toString());
+            assertEquals("a=" + a + " c=" + c,
+                    a.remainder(c).toString(), ba.mod(bc).toString());
+            assertEquals("identidade a=" + a + " c=" + c,
+                    ba, ba.div(bc).mul(bc).add(ba.mod(bc)));
+        }
+    }
+
+    @Test
+    public void testCompareTo() {
+        assertEquals(0, b("0").compareTo(b("0")));
+        assertEquals(0, b("123").compareTo(b("00123")));
+        assertEquals(0, b("123456789012345678901234567890")
+                .compareTo(b("123456789012345678901234567890")));
+
+        assertTrue(b("-5").compareTo(b("5")) < 0);
+        assertTrue(b("5").compareTo(b("-5")) > 0);
+        assertTrue(b("-5").compareTo(b("0")) < 0);
+        assertTrue(b("0").compareTo(b("5")) < 0);
+        assertTrue(b("-10").compareTo(b("-3")) < 0);
+        assertTrue(b("-3").compareTo(b("-10")) > 0);
+        assertTrue(b("999999999").compareTo(b("1000000000")) < 0);
+        assertTrue(b("-1000000000").compareTo(b("-999999999")) < 0);
+    }
+
+    @Test
+    public void testCompareToAleatorio() {
+        Random r = new Random(14);
+        for (int i = 0; i < 500; i++) {
+            BigInteger a = aleatorio(r);
+            BigInteger c = aleatorio(r);
+            assertEquals("a=" + a + " c=" + c,
+                    Integer.signum(a.compareTo(c)),
+                    Integer.signum(b(a.toString()).compareTo(b(c.toString()))));
+        }
+    }
+
+    @Test
+    public void testEqualsEHashCode() {
+        BigInteiro z0 = new BigInteiro();
+        BigInteiro z1 = b("0");
+        BigInteiro z2 = b("-0");
+        BigInteiro z3 = b("000");
+
+        assertTrue(z0.equals(z0));
+        assertTrue(z0.equals(z1) && z1.equals(z0));
+        assertEquals(z1, z2);
+        assertEquals(z2, z3);
+        assertEquals(z0.hashCode(), z1.hashCode());
+        assertEquals(z1.hashCode(), z2.hashCode());
+        assertEquals(z2.hashCode(), z3.hashCode());
+
+        BigInteiro a = b("+42");
+        BigInteiro c = b("0042");
+        assertEquals(a, c);
+        assertEquals(a.hashCode(), c.hashCode());
+
+        BigInteiro g1 = b("123456789012345678901234567890");
+        BigInteiro g2 = b("00123456789012345678901234567890");
+        assertEquals(g1, g2);
+        assertEquals(g1.hashCode(), g2.hashCode());
+
+        assertNotEquals(b("42"), b("-42"));
+        assertNotEquals(b("42"), b("43"));
+        assertNotEquals(a, null);
+        assertNotEquals(a, "42");
+    }
+
+    @Test
+    public void testGcdBasicoESinais() {
+        assertEquals("0", b("0").gcd(b("0")).toString());
+        assertEquals("12", b("0").gcd(b("12")).toString());
+        assertEquals("12", b("12").gcd(b("0")).toString());
+        assertEquals("12", b("0").gcd(b("-12")).toString());
+        assertEquals("12", b("-12").gcd(b("0")).toString());
+        assertEquals("6", b("48").gcd(b("18")).toString());
+        assertEquals("6", b("18").gcd(b("48")).toString());
+        assertEquals("6", b("-48").gcd(b("18")).toString());
+        assertEquals("6", b("48").gcd(b("-18")).toString());
+        assertEquals("6", b("-48").gcd(b("-18")).toString());
+        assertEquals("1", b("17").gcd(b("13")).toString());
+        assertEquals("500000000000000000",
+                b("1000000000000000000").gcd(b("1500000000000000000")).toString());
+
+        BigInteiro x = b("-48");
+        BigInteiro y = b("18");
+        x.gcd(y);
+        assertEquals("-48", x.toString());
+        assertEquals("18", y.toString());
+    }
+
+    @Test
+    public void testGcdAleatorio() {
+        Random r = new Random(15);
+        for (int i = 0; i < 150; i++) {
+            BigInteger a = aleatorio(r);
+            BigInteger c = aleatorio(r);
+            assertEquals("a=" + a + " c=" + c,
+                    a.gcd(c).toString(), b(a.toString()).gcd(b(c.toString())).toString());
+        }
+    }
+
+    @Test
+    public void testLcmBasicoESinais() {
+        assertEquals("0", b("0").lcm(b("0")).toString());
+        assertEquals("0", b("0").lcm(b("12")).toString());
+        assertEquals("0", b("12").lcm(b("0")).toString());
+        assertEquals("0", b("0").lcm(b("-12")).toString());
+        assertEquals("36", b("12").lcm(b("18")).toString());
+        assertEquals("36", b("18").lcm(b("12")).toString());
+        assertEquals("36", b("-12").lcm(b("18")).toString());
+        assertEquals("36", b("12").lcm(b("-18")).toString());
+        assertEquals("36", b("-12").lcm(b("-18")).toString());
+        assertEquals("91", b("7").lcm(b("13")).toString());
+        assertEquals("3000000000", b("1000000000").lcm(b("1500000000")).toString());
+
+        BigInteiro x = b("-12");
+        BigInteiro y = b("18");
+        x.lcm(y);
+        assertEquals("-12", x.toString());
+        assertEquals("18", y.toString());
+    }
+
+    @Test
+    public void testLcmAleatorio() {
+        Random r = new Random(16);
+        for (int i = 0; i < 150; i++) {
+            BigInteger a = aleatorio(r);
+            BigInteger c = aleatorio(r);
+            BigInteiro ba = b(a.toString());
+            BigInteiro bc = b(c.toString());
+            BigInteger esperado = (a.signum() == 0 || c.signum() == 0)
+                    ? BigInteger.ZERO
+                    : a.divide(a.gcd(c)).multiply(c).abs();
+            assertEquals("a=" + a + " c=" + c, esperado.toString(), ba.lcm(bc).toString());
+            assertEquals("identidade a=" + a + " c=" + c,
+                    ba.mul(bc).abs(), ba.gcd(bc).mul(ba.lcm(bc)));
+        }
+    }
 }
