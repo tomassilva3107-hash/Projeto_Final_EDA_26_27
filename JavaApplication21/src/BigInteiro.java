@@ -82,21 +82,19 @@ public class BigInteiro implements Comparable<BigInteiro> {
         }
 
         this.sinal = sinalLido;
-        String digitos = limpo.substring(inicioDigitos);  // Parte a string para ficar com a parte do numero sem o "-", "+" e sem os "0"s.
-
-        // Calcular quantos blocos de 9 dígitos são necessários
-        int tamanhoArray = (digitos.length() + 8) / 9;
+        int numDigitos = limpo.length() - inicioDigitos;
+        int tamanhoArray = (numDigitos + 8) / 9;
         this.num = new int[tamanhoArray];
 
-        // Preencher num[0] com os últimos 9 dígitos, num[1] com os 9 anteriores, etc.
         int indiceArray = 0;
-        int fim = digitos.length();
-
-        while (fim > 0) {
-            int inicio = Math.max(0, fim - 9);
-            String bloco = digitos.substring(inicio, fim);
-            this.num[indiceArray] = Integer.parseInt(bloco);
-            indiceArray++;
+        int fim = limpo.length();
+        while (fim > inicioDigitos) {
+            int inicio = Math.max(inicioDigitos, fim - 9);
+            int bloco = 0;
+            for (int i = inicio; i < fim; i++) {
+                bloco = bloco * 10 + (limpo.charAt(i) - '0');
+            }
+            this.num[indiceArray++] = bloco;
             fim = inicio;
         }
     }
@@ -136,20 +134,25 @@ public class BigInteiro implements Comparable<BigInteiro> {
     // abs(a) + abs(b)
     private static int[] somaMag(int[] valA, int[] valB) {
         int n = Math.max(valA.length, valB.length);
-        int[] r = new int[n + 1]; // Porque n+1?, para contar o tamanho todo, se ele for 10, o array vai ser de 0 a 9 e não até 10
-        long carry = 0;
+        int[] r = new int[n + 1];
+        int carry = 0;
         for (int i = 0; i < n; i++) {
-            long s = carry;
+            int s = carry;
             if (i < valA.length) {
                 s += valA[i];
             }
             if (i < valB.length) {
                 s += valB[i];
             }
-            r[i] = (int) (s % BASE);
-            carry = s / BASE;
+            if (s >= BASE) {
+                s -= BASE;
+                carry = 1;
+            } else {
+                carry = 0;
+            }
+            r[i] = s;
         }
-        r[n] = (int) carry;
+        r[n] = carry;
         return normalizar(r);
     }
 
@@ -222,37 +225,103 @@ public class BigInteiro implements Comparable<BigInteiro> {
     }
 
     private static int[][] divModMag(int[] a, int[] b) {
-        if (compMag(a, b) < 0) {
+        int cmp = compMag(a, b);
+        if (cmp < 0) {
             return new int[][]{new int[0], a};
+        }
+        if (cmp == 0) {
+            return new int[][]{new int[]{1}, new int[0]};
         }
         if (b.length == 1) {
             int[] res = new int[1];
             int[] q = divMagInt(a, b[0], res);
             return new int[][]{q, normalizar(new int[]{res[0]})};
         }
-        int[] q = new int[a.length];
-        int[] resto = new int[0];
-        for (int i = a.length - 1; i >= 0; i--) {
-            int[] novo = new int[resto.length + 1];
-            novo[0] = a[i];
-            System.arraycopy(resto, 0, novo, 1, resto.length);
-            resto = normalizar(novo);
 
-            int lo = 0, hi = BASE - 1;
-            while (lo < hi) {
-                int mid = (int) (((long) lo + hi + 1) / 2);
-                int[] prod = (mid == 0) ? new int[0] : mulMag(b, new int[]{mid});
-                if (compMag(prod, resto) <= 0) {
-                    lo = mid;
-                } else {
-                    hi = mid - 1;
-                }
+        // Algoritmo D de Knuth (base 10^9)
+        int m = a.length;
+        int n = b.length;
+        int f = BASE / (b[n - 1] + 1);
+
+        int[] u = new int[m + 1];
+        int[] v = new int[n];
+        if (f == 1) {
+            System.arraycopy(a, 0, u, 0, m);
+            System.arraycopy(b, 0, v, 0, n);
+        } else {
+            long carry = 0;
+            for (int i = 0; i < m; i++) {
+                long cur = (long) a[i] * f + carry;
+                carry = cur / BASE;
+                u[i] = (int) (cur - carry * BASE);
             }
-            q[i] = lo;
-            if (lo > 0) {
-                resto = subMag(resto, mulMag(b, new int[]{lo}));
+            u[m] = (int) carry;
+
+            carry = 0;
+            for (int i = 0; i < n; i++) {
+                long cur = (long) b[i] * f + carry;
+                carry = cur / BASE;
+                v[i] = (int) (cur - carry * BASE);
             }
         }
+
+        int[] q = new int[m - n + 1];
+        int vn1 = v[n - 1];
+        int vn2 = v[n - 2];
+
+        for (int j = m - n; j >= 0; j--) {
+            long u2 = (long) u[j + n] * BASE + u[j + n - 1];
+            long qhat = u2 / vn1;
+            long rhat = u2 - qhat * vn1;
+            if (qhat >= BASE) {
+                qhat = BASE - 1;
+                rhat = u2 - qhat * vn1;
+            }
+            while (rhat < BASE && qhat * vn2 > rhat * BASE + u[j + n - 2]) {
+                qhat--;
+                rhat += vn1;
+            }
+
+            if (qhat == 0) {
+                continue;
+            }
+
+            long borrow = 0;
+            for (int i = 0; i < n; i++) {
+                long sub = qhat * v[i] + borrow;
+                borrow = sub / BASE;
+                int lo = (int) (sub - borrow * BASE);
+                int diff = u[j + i] - lo;
+                if (diff < 0) {
+                    diff += BASE;
+                    borrow++;
+                }
+                u[j + i] = diff;
+            }
+            long diffTop = u[j + n] - borrow;
+
+            if (diffTop < 0) {
+                qhat--;
+                int carry = 0;
+                for (int i = 0; i < n; i++) {
+                    int sum = u[j + i] + v[i] + carry;
+                    if (sum >= BASE) {
+                        u[j + i] = sum - BASE;
+                        carry = 1;
+                    } else {
+                        u[j + i] = sum;
+                        carry = 0;
+                    }
+                }
+                u[j + n] = (int) (diffTop + carry);
+            } else {
+                u[j + n] = (int) diffTop;
+            }
+            q[j] = (int) qhat;
+        }
+
+        int[] restoNorm = java.util.Arrays.copyOf(u, n);
+        int[] resto = (f == 1) ? normalizar(restoNorm) : divMagInt(restoNorm, f, new int[1]);
         return new int[][]{normalizar(q), resto};
     }
 
@@ -282,28 +351,21 @@ public class BigInteiro implements Comparable<BigInteiro> {
         if (a.length == 0 || b.length == 0) {
             return new int[0];
         }
-        long[] r = new long[a.length + b.length];
+        int[] r = new int[a.length + b.length];
         for (int i = 0; i < a.length; i++) {
+            long ai = a[i];
+            if (ai == 0) {
+                continue;
+            }
             long carry = 0;
             for (int j = 0; j < b.length; j++) {
-                long cur = r[i + j] + (long) a[i] * b[j] + carry;
-                r[i + j] = cur % BASE;
+                long cur = r[i + j] + ai * b[j] + carry;
                 carry = cur / BASE;
+                r[i + j] = (int) (cur - carry * BASE);
             }
-            int k = i + b.length;
-            while (carry > 0) {
-                long cur = r[k] + carry;
-                r[k] = cur % BASE;
-                carry = cur / BASE;
-                k++;
-            }
+            r[i + b.length] = (int) carry;
         }
-        int[] res = new int[r.length];
-        for (int i = 0; i < r.length; i++) {
-            res[i] = (int) r[i];
-        }
-        return normalizar(res);
-
+        return normalizar(r);
     }
 
     public BigInteiro mul(BigInteiro val) {
@@ -475,12 +537,25 @@ public class BigInteiro implements Comparable<BigInteiro> {
         }
         int[] a = this.num;
         int[] b = val.num;
-        while (b.length > 0) {
+        while (b.length > 0 && (a.length > 2 || b.length > 2)) {
             int[] resto = divModMag(a, b)[1];
             a = b;
             b = resto;
         }
-        return new BigInteiro(a.clone(), 1);
+        if (b.length == 0) {
+            return new BigInteiro(a.clone(), 1);
+        }
+        long la = (a.length == 2) ? (long) a[1] * BASE + a[0] : a[0];
+        long lb = (b.length == 2) ? (long) b[1] * BASE + b[0] : b[0];
+        while (lb != 0) {
+            long t = la % lb;
+            la = lb;
+            lb = t;
+        }
+        if (la < BASE) {
+            return new BigInteiro(new int[]{(int) la}, 1);
+        }
+        return new BigInteiro(new int[]{(int) (la % BASE), (int) (la / BASE)}, 1);
     }
 
     // Mínimo múltiplo comum
@@ -522,15 +597,19 @@ public class BigInteiro implements Comparable<BigInteiro> {
         if (sinal == 0) {
             return "0";
         }
-        StringBuilder sb = new StringBuilder();
+        StringBuilder sb = new StringBuilder(num.length * 9 + 1);
         if (sinal < 0) {
-            sb.append("-");
+            sb.append('-');
         }
-        // Bloco mais significante sem zeros à esquerda
         sb.append(num[num.length - 1]);
-        // Os restantes com preenchimento a 9 dígitos
+        char[] buf = new char[9];
         for (int i = num.length - 2; i >= 0; i--) {
-            sb.append(String.format("%09d", num[i]));
+            int bloco = num[i];
+            for (int k = 8; k >= 0; k--) {
+                buf[k] = (char) ('0' + (bloco % 10));
+                bloco /= 10;
+            }
+            sb.append(buf);
         }
         return sb.toString();
     }

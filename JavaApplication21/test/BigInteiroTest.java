@@ -662,6 +662,14 @@ public class BigInteiroTest {
         assertEquals("1000000000000000",
                 b("1000000000000000000000000000000").div(b("1000000000000000")).toString());
 
+        // Caso de add-back do passo D6 de Knuth
+        String d6a = "500000000499999999000000000000000000";
+        String d6b = "500000000999999999999999999";
+        BigInteger jd6a = new BigInteger(d6a);
+        BigInteger jd6b = new BigInteger(d6b);
+        assertEquals(jd6a.divide(jd6b).toString(), b(d6a).div(b(d6b)).toString());
+        assertEquals(jd6a.remainder(jd6b).toString(), b(d6a).mod(b(d6b)).toString());
+
         BigInteiro x = b("1000000000000000000");
         BigInteiro y = b("1000000000");
         x.div(y);
